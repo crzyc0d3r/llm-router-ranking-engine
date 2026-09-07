@@ -1,0 +1,137 @@
+{
+  "name": "coding-router",
+  "description": "Routes requests from coding agents and IDE assistants working on a software codebase: diagnosing and fixing bugs, writing new code, making code faster, designing system architecture, and explaining or documenting existing code.",
+  "tasks": [
+    {
+      "name": "Bug Fixing",
+      "description": "Diagnose and fix a defect in existing code: a failing test, a stack trace or traceback, an exception, wrong output, a regression, or a crash. The request usually includes error output and asks why it happens or how to fix it.",
+      "keywords": [
+        "bug",
+        "fix",
+        "fails",
+        "traceback",
+        "exception",
+        "error",
+        "assertionerror",
+        "keyerror",
+        "typeerror",
+        "failing",
+        "crash",
+        "regression",
+        "broken",
+        "debug"
+      ],
+      "models": [
+        "deepseek-v4-flash",
+        "glm-5.2",
+        "gpt-5.1"
+      ],
+      "policy": "cost_efficiency",
+      "min_quality": 0.72
+    },
+    {
+      "name": "Code Generation",
+      "description": "Write new code from a specification: implement a function, class, endpoint, script, CLI, migration or feature; scaffold a module; add unit tests for new behaviour.",
+      "keywords": [
+        "implement",
+        "write",
+        "create",
+        "generate",
+        "function",
+        "class",
+        "endpoint",
+        "script",
+        "feature",
+        "scaffold",
+        "new"
+      ],
+      "models": [
+        "glm-5.2",
+        "qwen3-coder",
+        "gpt-5.1"
+      ],
+      "policy": "speed_optimization",
+      "min_quality": 0.78
+    },
+    {
+      "name": "Performance Optimization",
+      "description": "Make existing code faster or leaner: profiling, latency, throughput, memory usage, slow queries, N+1 problems, caching, batching, vectorization, algorithmic complexity.",
+      "keywords": [
+        "faster",
+        "slow",
+        "performance",
+        "optimize",
+        "optimise",
+        "latency",
+        "throughput",
+        "memory",
+        "profile",
+        "profiling",
+        "complexity",
+        "speed"
+      ],
+      "models": [
+        "qwen3-coder",
+        "gpt-5.1",
+        "claude-sonnet-4.5"
+      ],
+      "policy": "optimal",
+      "min_quality": 0.85
+    },
+    {
+      "name": "System Architecture & Design",
+      "description": "Design a system or component before code exists: service boundaries, data models and schemas, messaging patterns such as outbox or saga, consistency and idempotency guarantees, scalability trade-offs, technology choices.",
+      "keywords": [
+        "design",
+        "architecture",
+        "schema",
+        "pattern",
+        "outbox",
+        "saga",
+        "idempotency",
+        "consistency",
+        "scalability",
+        "trade-offs",
+        "kafka",
+        "postgresql",
+        "microservices"
+      ],
+      "models": [
+        "glm-5.2",
+        "gpt-5.1",
+        "claude-opus-5"
+      ],
+      "policy": "cost_efficiency",
+      "min_quality": 0.8
+    },
+    {
+      "name": "Code Explanation & Docs",
+      "description": "Explain what existing code does, look up or write a docstring, summarize a method or module, answer questions about an API or library usage, add comments or documentation.",
+      "keywords": [
+        "explain",
+        "docstring",
+        "document",
+        "documentation",
+        "comment",
+        "what does",
+        "summarize",
+        "readme",
+        "usage",
+        "meaning"
+      ],
+      "models": [
+        "deepseek-v4-flash",
+        "glm-5.2",
+        "qwen3-coder"
+      ],
+      "policy": "cost_efficiency",
+      "min_quality": 0.7
+    }
+  ],
+  "fallbacks": [
+    "gpt-5.1",
+    "claude-sonnet-4.5"
+  ],
+  "affinity_ttl_seconds": 1800,
+  "classifier_overhead_ms": 200
+}

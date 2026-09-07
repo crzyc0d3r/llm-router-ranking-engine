@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.env
+reports/
+*.report.json
+eval_report.json
+.repo-meta.json
+.DS_Store

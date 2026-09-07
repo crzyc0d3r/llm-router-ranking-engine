@@ -1,0 +1,2 @@
+# No third-party dependencies: the router, server, simulation, evaluation harness and
+# tests use the Python 3.9+ standard library only.

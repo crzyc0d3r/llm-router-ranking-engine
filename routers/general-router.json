@@ -1,0 +1,49 @@
+{
+  "name": "general-router",
+  "description": "Routes general knowledge-work requests: summarizing documents, extracting structured fields, translating text, classifying messages, and answering questions over long documents.",
+  "tasks": [
+    {
+      "name": "Summarization",
+      "description": "Condense an article, meeting transcript, email thread or report into a short summary, abstract, TL;DR or bullet points.",
+      "keywords": ["summarize", "summary", "tl;dr", "condense", "abstract", "key points", "recap"],
+      "models": ["deepseek-v4-flash", "glm-5.2", "gpt-5.1"],
+      "policy": "cost_efficiency",
+      "min_quality": 0.70
+    },
+    {
+      "name": "Extraction",
+      "description": "Pull structured fields out of unstructured text: names, dates, amounts, invoice line items, entities, JSON records matching a schema.",
+      "keywords": ["extract", "fields", "json", "entities", "parse", "invoice", "structured", "schema"],
+      "models": ["deepseek-v4-flash", "qwen3-coder", "glm-5.2"],
+      "policy": "speed_optimization",
+      "min_quality": 0.72
+    },
+    {
+      "name": "Translation",
+      "description": "Translate text between human languages while preserving tone, formatting and terminology.",
+      "keywords": ["translate", "translation", "spanish", "french", "german", "japanese", "language", "localize"],
+      "models": ["deepseek-v4-flash", "glm-5.2", "gpt-5.1"],
+      "policy": "cost_efficiency",
+      "min_quality": 0.72
+    },
+    {
+      "name": "Classification",
+      "description": "Assign a label or category to a message: sentiment, intent, support ticket priority, spam detection, topic tagging, yes/no decisions.",
+      "keywords": ["classify", "label", "category", "sentiment", "priority", "spam", "tag", "intent"],
+      "models": ["deepseek-v4-flash", "qwen3-coder", "glm-5.2"],
+      "policy": "speed_optimization",
+      "min_quality": 0.70
+    },
+    {
+      "name": "Long-Document Q&A",
+      "description": "Answer detailed questions grounded in a long document, contract, knowledge base or retrieved passages, citing where the answer comes from.",
+      "keywords": ["question", "answer", "document", "contract", "knowledge base", "cite", "passage", "according to", "clause"],
+      "models": ["claude-sonnet-4.5", "gpt-5.1", "glm-5.2"],
+      "policy": "manual_ranking",
+      "min_quality": 0.85
+    }
+  ],
+  "fallbacks": ["gpt-5.1", "claude-sonnet-4.5"],
+  "affinity_ttl_seconds": 900,
+  "classifier_overhead_ms": 200
+}
