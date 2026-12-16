@@ -1,13 +1,14 @@
-# llm-router-ranking-engine
+# LLM routing and model ranking
 
-A policy-driven inference router for LLM apps, built to show *when* routing
-saves money and when it quietly costs more than not routing at all.
+Route requests by task, model price and provider latency. The simulator compares the savings from cheaper models with the cost of switching away from a warm prompt cache.
+
+[Run the project](#quick-start) · [Code map](#code-map)
 
 Routing is the obvious answer to a familiar bill: a coding agent that looks
 up a docstring and a coding agent that refactors a distributed system both
 run on the same hardcoded frontier model, so both are billed at the same
 rate. Send the easy work to a cheaper model and the blended price drops
-(70 % of traffic at $0.10/M plus 30 % at $3/M is $0.97/M instead of $3).
+(70 % of traffic at USD 0.10/M plus 30 % at USD 3/M is USD 0.97/M instead of USD 3).
 
 Inside an agent loop, though, a naive router can cost **more** than using
 one model throughout the session, because providers cache the attention
@@ -40,28 +41,7 @@ Nothing here is affiliated with either project.
 
 ## How a request is routed
 
-```mermaid
-flowchart LR
-    C[Client / agent<br/>POST /v1/chat/completions<br/>X-Model-Affinity: sess-42] --> P{Pinned<br/>session?}
-    P -- "yes: skip routing" --> CALL
-    P -- no --> I[Phase 1 · intent.py<br/>conversation vs. task descriptions]
-    I -- "task" --> R[Phase 2 · ranking.py<br/>sort pool by policy]
-    I -- "no match" --> FB[fallback list]
-    R --> CALL
-    FB --> CALL
-
-    subgraph Telemetry["telemetry.py (background thread)"]
-        PF[(pricing feed)] --> S[in-memory<br/>metrics snapshot]
-        LF[(latency feed<br/>TTFT, outages, 429s)] --> S
-    end
-    S -. read at request time .-> R
-
-    CALL[engine.py · cascade<br/>try candidates in order] --> PROV[providers.py<br/>mock or OpenAI-compatible]
-    PROV -- error / 429 --> CALL
-    PROV -- ok --> PIN[affinity.py<br/>pin session → model]
-    PIN --> A[analytics.py<br/>match rate · fallback rate<br/>cache hit ratio · spend]
-    PIN --> RESP[response + pinned flag<br/>+ routing metadata]
-```
+![LLM routing and model ranking · Architecture and data flow](docs/architecture.svg)
 
 **Phase 1 – resolving intent.** A request like "fix this" or "make it
 faster" contains almost no signal by itself; the intent lives in the
@@ -204,11 +184,11 @@ prices.** Replace them, or feed live values through the adapters below.
 
 `python simulate.py` runs three experiments against the mock provider.
 
-**1. Per-request arithmetic.** 70/30 traffic at $0.10/M and $3/M blends to
-$0.97/M. But a general-purpose model used as a *billed* classifier reads the
+**1. Per-request arithmetic.** 70/30 traffic at USD 0.10/M and USD 3/M blends to
+USD 0.97/M. But a general-purpose model used as a *billed* classifier reads the
 whole conversation on every call: for a 10k-token context it costs 4× the
-cheap answer itself and, at $0.40/M, cuts the savings from 68 % to 54 %; at
-$2.03/M it erases them. An in-proxy routing model is not a billed call.
+cheap answer itself and, at USD 0.40/M, cuts the savings from 68 % to 54 %; at
+USD 2.03/M it erases them. An in-proxy routing model is not a billed call.
 
 **2. Latency drift.** The speed ranking of the Code Generation pool flips
 four times across a simulated UTC day (gpt-5.1 fastest overnight,
@@ -221,11 +201,11 @@ turns, hour 10):
 
 | strategy | cached tokens | switches | cost |
 |---|---|---|---|
-| single model: claude-opus-5 | 93 % | 0 | $0.1823 |
-| single model: gpt-5.1 | 93 % | 0 | $0.0624 |
-| single model: glm-5.2 | 93 % | 0 | $0.0120 |
-| **naive routing** (every turn routed on its own) | 73 % | 8 | **$0.0381** |
-| **pinned routing** (`X-Model-Affinity`) | 93 % | 0 | **$0.0035** |
+| single model: claude-opus-5 | 93 % | 0 | USD 0.1823 |
+| single model: gpt-5.1 | 93 % | 0 | USD 0.0624 |
+| single model: glm-5.2 | 93 % | 0 | USD 0.0120 |
+| **naive routing** (every turn routed on its own) | 73 % | 8 | **USD 0.0381** |
+| **pinned routing** (`X-Model-Affinity`) | 93 % | 0 | **USD 0.0035** |
 
 Naive per-turn routing spends more than never routing at all on glm-5.2:
 eight model switches, each a cold prefill of the growing conversation. With
