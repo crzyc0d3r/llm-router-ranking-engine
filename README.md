@@ -80,7 +80,7 @@ and the session is re-pinned to whatever answered.
 
 ```bash
 git clone <this repo> && cd llm-router-ranking-engine
-python -m unittest discover -s tests -t .     # 27 tests, < 1 s, no network
+python -m unittest discover -s tests -t .     # 61 tests, no network
 
 python simulate.py                            # the three experiments below
 python evaluate.py                            # router evaluation against datasets/router_eval.jsonl
@@ -262,10 +262,100 @@ The real provider reads `usage.prompt_tokens_details.cached_tokens` from
 the upstream response, so the cache hit ratio in `/analyze` reflects what
 the provider actually served from cache.
 
+## Practical Use Cases
+
+Five deterministic, offline business scenarios live under `use_cases/`, each paired with a declarative router preset under `routers/`. Every scenario exercises the production `router/` engine (and `evaluate.py` for pre-release validation) with standard-library-only telemetry and compares routing policies against concrete operational baselines.
+
+| Use case | Preset | Core modules exercised | Verified outcome (seed 42) |
+|---|---|---|---|
+| **Omnichannel Customer Support & Escalation Desk** (`use_cases/customer_support_desk.py`) | `routers/support-desk-router.json` | `router.engine`, `router.config`, `router.intent`, `router.ranking`, `router.affinity`, `router.providers`, `router.telemetry`, `router.analytics` | **61.42 %** savings vs naive (**71.69 %** vs frontier, **9.72 %** vs midtier); **59.47 %** prefix-cache savings vs uncached pinned (**26.29 %** cache / **73.71 %** tier lock-in gap split; **8/33** vs **0/33** `min_quality` violations); **0.788** vs **0.419** cache hit; **1** vs **21** switches; **6/6** zero-keyword follow-ups resolved; **1** outage recovered; **0** failed |
+| **Global Follow-the-Sun Contact Center SLA Routing** (`use_cases/global_sla_routing.py`) | `routers/global-contact-router.json` | `router.engine`, `router.config`, `router.intent`, `router.ranking`, `router.affinity`, `router.providers`, `router.telemetry`, `router.analytics` | **100.0 %** upstream TTFT SLA compliance (<= 1,100 ms) vs **77.08 %** static manual (**33** breaches avoided), **45.83 %** US-single, **62.5 %** Asia-single; **84.72 %** end-to-end SLA compliance incl. 200 ms classifier overhead vs **53.47 %** static; p95 TTFT **997.5 ms** upstream (**1,197.5 ms** e2e); **9** diurnal switches |
+| **FinOps Multi-Department Spend Governance & Price Arbitrage** (`use_cases/finops_spend_governance.py`) | `routers/finops-enterprise-router.json` | `router.engine`, `router.config`, `router.intent`, `router.ranking`, `router.telemetry`, `router.providers`, `router.analytics` | **46.45 %** savings vs stale pricing (**89.87 %** vs frontier); projected **USD 178.73/mo** (within **USD 250.00/mo** budget) vs **USD 333.75/mo** stale; **6** price-shock leader reorders; **100 %** model match rate |
+| **Regulated Claims & Compliance High-Availability Failover** (`use_cases/regulated_ops_failover.py`) | `routers/regulated-ops-router.json` | `router.engine`, `router.config`, `router.intent`, `router.ranking`, `router.affinity`, `router.providers`, `router.telemetry`, `router.analytics` | **100.0 %** availability (**30/30**) vs **60.0 %** single-primary baseline (**+40.0** pct pts); **5** mid-flight HTTP 429 cascade retries; **3** router fallback activations; **4** broken pins recovered; **3** expired pins swept on recovery; **100.0 %** audit completeness |
+| **Enterprise Router Release Gate & Prompt-Drift Audit** (`use_cases/enterprise_release_gate.py`) | `routers/enterprise-governance-router.json` | `evaluate.py`, `router.engine`, `router.config`, `router.intent`, `router.affinity`, `router.providers`, `router.telemetry`, `router.analytics` | Candidate approved at **100.0 %** routing accuracy, **15.0 %** fallback rate, **100.0 %** capability pass, **70.0 %** savings vs frontier; drifted config blocked at **40.0 %** accuracy, **60.0 %** fallback, **70.0 %** capability pass (**12** misrouted, **2** hints) |
+
+### Scenario details
+
+1. **Omnichannel Customer Support & Escalation Desk** — `use_cases/customer_support_desk.py` with `routers/support-desk-router.json`
+   - **Core components:** `load_router`, `InferenceRouter`, `HeuristicIntentResolver`, `rank_pool`, `AffinityStore`, `MockProvider`, `LatencyFeed`, `PricingFeed`, `MetricsRefresher`, `SimulatedClock`, and `Analytics` across five support tasks (*Billing & Refunds*, *Account & Access Recovery*, *Product Troubleshooting*, *Enterprise Escalation & SLA*, *Policy & Compliance Inquiry*) mixing `cost_efficiency`, `speed_optimization`, `optimal`, and `manual_ranking` policies.
+   - **Business outcome:** Across 6 multi-turn tickets (33 turns), session pinning (`X-Model-Affinity`) lifts prefix cache hit ratio from **0.419** to **0.788**, cuts model switches from **21** to **1**, and lowers total spend to **USD 0.0991** vs **USD 0.2570** for naive per-turn routing (**61.42 %** savings), **USD 0.3502** for always-frontier `claude-opus-5` (**71.69 %** savings), and **USD 0.1098** for always-midtier `gpt-5.1` (**9.72 %** savings), with **59.47 %** prefix-cache savings vs uncached pinned execution (**USD 0.2446**). The economic decomposition also makes the pinning trade-off explicit: **26.29 %** of the pinned-vs-naive dollar gap comes from incremental prefix-cache reuse while **73.71 %** comes from model-tier lock-in across later turns (**8/33** pinned turns fall below `task.min_quality` vs **0/33** for naive per-turn routing), illustrating why production deployments scope `X-Model-Affinity` per task or phase whenever quality tiers escalate mid-ticket. All **6/6** context-dependent zero-keyword follow-ups (`"please go ahead and process it"`, `"still cannot get in right now"`, `"it is still happening"`, `"please prioritize this right away"`, `"please send that over"`, `"yes, go ahead with that"`) return `task=None` standalone yet resolve via conversation-weighted history, and a live mid-ticket outage on `deepseek-v4-flash` transparently breaks the pin, fails over to `qwen3-coder`, and re-pins subsequent turns with **0** failed tickets.
+
+2. **Global Follow-the-Sun Contact Center SLA Routing** — `use_cases/global_sla_routing.py` with `routers/global-contact-router.json`
+   - **Core components:** `load_router`, `InferenceRouter`, `HeuristicIntentResolver`, `Policy.SPEED_OPTIMIZATION`, `rank_pool`, `AffinityStore`, `MockProvider`, `LatencyFeed` diurnal TTFT profiles, `PricingFeed`, `MetricsRefresher`, `SimulatedClock`, and `Analytics` across four live-chat workflows (*Live Sales Qualification*, *Order & Shipping Status*, *Checkout & Payment Help*, *VIP Concierge Advisory*).
+   - **Business outcome:** Sweeping 24 UTC hours (144 requests across APAC, EMEA, and Americas hubs against a 1,100.0 ms TTFT SLA), dynamic speed-optimized routing reaches **100.0 %** **upstream model TTFT** SLA compliance (**701.6 ms** mean, **997.5 ms** p95) vs **77.08 %** for static manual ordering (**33** breaches avoided, **894.3 ms** mean, **1,569.6 ms** p95), **45.83 %** for a US-only single model (`gpt-5.1`), and **62.5 %** for an Asia-only single model (`glm-5.2`) across **9** diurnal leader switches. Including the **200 ms** proxy `classifier_overhead_ms` on unpinned routed calls, end-to-end SLA compliance still leads decisively at **84.72 %** (**901.6 ms** mean, **1,197.5 ms** p95) vs **53.47 %** for static manual ordering (+200 ms), **62.5 %** for Asia-single `glm-5.2` (0 ms classifier), and **45.83 %** for US-single `gpt-5.1` (0 ms classifier).
+
+3. **FinOps Multi-Department Spend Governance & Price Arbitrage** — `use_cases/finops_spend_governance.py` with `routers/finops-enterprise-router.json`
+   - **Core components:** `load_router`, `InferenceRouter`, `HeuristicIntentResolver`, `Policy.COST_EFFICIENCY`, `rank_pool`, live `PricingFeed` runtime `set_price()` updates, `LatencyFeed`, `MetricsRefresher`, `SimulatedClock`, `MockProvider`, `price_request`, and `Analytics` across four departments (*Marketing Copy & Campaigns*, *RevOps CRM Enrichment*, *Finance Variance Analysis*, *Legal Clause Redlining*).
+   - **Business outcome:** Across 48 requests spanning three billing phases (baseline, mid-month vendor price hikes, and late-month promotional repricing), `HeuristicIntentResolver` classifies all 48 department requests at **100 %** model match rate (`1.0`) while live price refreshes trigger **6** leader reorders. Projected monthly spend stays at **USD 178.73/mo** (sample spend **USD 0.0357**, within the **USD 250.00/mo** enterprise budget and every department budget) compared with **USD 333.75/mo** under stale pricing (**46.45 %** savings) and **USD 1,764.00/mo** on an always-frontier model (**89.87 %** savings).
+
+4. **Regulated Claims & Compliance High-Availability Failover** — `use_cases/regulated_ops_failover.py` with `routers/regulated-ops-router.json`
+   - **Core components:** `load_router`, `InferenceRouter`, `HeuristicIntentResolver`, `Policy`, `rank_pool` structured exclusion metadata, `AffinityStore`, `BaseProvider`, `MockProvider`, `RateLimited`, `ProviderUnavailable`, `price_request`, `LatencyFeed`, `PricingFeed`, `MetricsRefresher`, `SimulatedClock`, and `Analytics` across four regulated workflows (*Claims Adjudication*, *AML & Sanctions Screening*, *Underwriting Risk Memo*, *Policyholder Notice Intake*).
+   - **Business outcome:** Over 30 requests spanning 5 incident stages (steady state, telemetry rate-limit storm, stale-snapshot mid-flight HTTP 429 cascade, full-pool outage with router-level fallback, and recovery), resilient failover sustains **100.0 %** availability (**30/30** served, **USD 0.0536** total cost) vs **60.0 %** (**18/30**) for a single-primary no-failover baseline (**+40.0** percentage points). Every failover decision is logged with **20** exclusion audit events (**13** `rate_limited`, **7** `unavailable`), **5** mid-flight cascade retries, **3** router fallback activations, **4** recovered session pins, and **100.0 %** compliance audit trail completeness; during Stage 5 recovery, `AffinityStore.sweep()` under `SimulatedClock` genuinely evicts **3** expired incident pins (`expired_pins_swept_on_recovery = 3`) after TTL expiry (preserved by `InferenceRouter` keeping empty injected `AffinityStore` instances).
+
+5. **Enterprise Router Release Gate & Prompt-Drift Audit** — `use_cases/enterprise_release_gate.py` with `routers/enterprise-governance-router.json`
+   - **Core components:** `evaluate.py` (`evaluate`, `OfflineJudge`), `load_router`, `RouterConfig`, `TaskConfig`, `InferenceRouter`, `HeuristicIntentResolver`, `AffinityStore`, `MockProvider`, `MetricsRefresher`, `SimulatedClock`, and `Analytics` across five internal copilot workflows (*Contract & MSA Review*, *Procurement & Vendor RFP*, *Quarterly Financial Reporting*, *HR Policy & Benefits Q&A*, *IT Service Desk Triage*).
+   - **Business outcome:** Against a 20-row governance suite (including multi-turn follow-ups and 3 off-topic guardrails), the crisp candidate preset passes all release gates (**100.0 %** routing accuracy, **15.0 %** fallback rate, **100.0 %** capability pass, **USD 0.9602** vs **USD 3.2012** per 1k requests = **70.0 %** savings vs `claude-opus-5`). A simulated prompt-drift and pool-downgrade regression is blocked by the CI gate (**40.0 %** routing accuracy, **60.0 %** fallback rate, **70.0 %** capability pass, **12** misrouted prompts, and **2** `Analytics` hints).
+
+### Reproducing the use cases
+
+```bash
+python -m use_cases                                   # human-readable report for all 5 use cases
+python -m use_cases --json                            # machine-readable JSON output
+python -m use_cases --only customer_support_desk      # run one slug (or comma-separated list)
+python -m use_cases --only enterprise_release_gate --seed 42 --json
+
+# Serve any business preset locally with the OpenAI-compatible HTTP server
+python server.py --router routers/support-desk-router.json --port 8080 --hour 10
+python server.py --router routers/global-contact-router.json --port 8080 --hour 14
+python server.py --router routers/finops-enterprise-router.json --port 8080 --hour 10
+python server.py --router routers/regulated-ops-router.json --port 8080 --hour 10
+python server.py --router routers/enterprise-governance-router.json --port 8080 --hour 10
+```
+
+## Benchmarks
+
+`benchmarks/bench_use_cases.py` measures end-to-end wall-clock execution time, throughput, peak Python heap allocation, deterministic business KPIs, and workload scaling completely offline using the Python standard library.
+
+```bash
+python -m benchmarks.bench_use_cases
+python -m benchmarks.bench_use_cases --json --runs 15 --seed 42
+```
+
+**Methodology & environment:** Measured locally on Windows 11 with Python 3.13.9 (standard library only, no network calls). Each use case runs 1 unmeasured warmup iteration followed by 15 timed iterations (`--runs 15 --seed 42`) using `time.perf_counter()`, plus a clean garbage-collected pass under `tracemalloc` to capture `peak_memory_kb`. Note that `mean_ms`, `ops_per_sec`, and `ms_per_unit` measure the **full multi-baseline comparison scenario** (including declarative preset loading and all 2–4 comparison strategy passes inside each `run()` call) normalized per primary scenario work unit, rather than isolated single-request router latency. Wall-clock timings depend on local CPU and system load; all quality and baseline comparison metrics are deterministic for a fixed seed.
+
+### Use-case latency, memory, and baseline results (`--runs 15 --seed 42`)
+
+| Use case | `mean_ms` | `p50_ms` | `p95_ms` | `ops_per_sec` | `peak_memory_kb` | Deterministic quality / baseline summary |
+|---|---:|---:|---:|---:|---:|---|
+| `customer_support_desk` | 9.126 | 8.964 | 9.678 | 109.58 | 158.75 | 61.42 % savings vs naive (71.69 % vs frontier, 9.72 % vs midtier); 59.47 % cache savings (26.29 % cache / 73.71 % tier lock-in); 8/33 vs 0/33 min-quality violations; 0 failed |
+| `global_sla_routing` | 26.575 | 26.613 | 27.507 | 37.63 | 157.65 | 100.0 % vs 77.08 % upstream SLA (84.72 % vs 53.47 % with 200 ms classifier); p95 TTFT 997.5 ms upstream / 1,197.5 ms e2e; 9 diurnal switches |
+| `finops_spend_governance` | 12.685 | 12.649 | 13.340 | 78.83 | 182.91 | 46.45 % savings vs stale (89.87 % vs frontier); USD 178.73/mo vs USD 333.75/mo; 6 price-shock reorders |
+| `regulated_ops_failover` | 4.225 | 4.131 | 4.752 | 236.68 | 117.43 | 100.0 % vs 60.0 % availability (+40.0 pts); 5 mid-flight 429 retries; 3 fallbacks; 3 expired pins swept; 100.0 % auditability |
+| `enterprise_release_gate` | 3.275 | 3.399 | 3.606 | 305.34 | 73.73 | 100.0 % vs 40.0 % routing accuracy; 70.0 % savings vs frontier; candidate approved, drift blocked (12 misrouted) |
+
+### Workload scaling (5 timed runs + 1 warmup per scale point, `--seed 42`)
+
+| Use case | Parameter | Scale | Work units | `mean_ms` | `p50_ms` | `p95_ms` | `ms_per_unit` | `ops_per_sec` |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `customer_support_desk` | `num_tickets` | small (2) | 12 turns | 4.634 | 4.618 | 5.144 | 0.3861 | 215.81 |
+| `customer_support_desk` | `num_tickets` | standard (6) | 33 turns | 9.631 | 9.755 | 9.812 | 0.2918 | 103.84 |
+| `customer_support_desk` | `num_tickets` | large (12) | 66 turns | 17.750 | 17.613 | 18.235 | 0.2689 | 56.34 |
+| `global_sla_routing` | `requests_per_hour` | small (2) | 48 requests | 12.171 | 12.195 | 12.473 | 0.2536 | 82.16 |
+| `global_sla_routing` | `requests_per_hour` | standard (6) | 144 requests | 25.741 | 25.622 | 26.902 | 0.1788 | 38.85 |
+| `global_sla_routing` | `requests_per_hour` | large (12) | 288 requests | 46.700 | 46.805 | 47.651 | 0.1622 | 21.41 |
+| `finops_spend_governance` | `requests_per_phase` | small (8) | 24 requests | 6.538 | 6.546 | 7.094 | 0.2724 | 152.94 |
+| `finops_spend_governance` | `requests_per_phase` | standard (16) | 48 requests | 11.565 | 11.761 | 12.170 | 0.2409 | 86.47 |
+| `finops_spend_governance` | `requests_per_phase` | large (32) | 96 requests | 22.055 | 22.318 | 22.342 | 0.2297 | 45.34 |
+| `regulated_ops_failover` | `requests_per_stage` | small (3) | 15 requests | 2.239 | 2.224 | 2.344 | 0.1493 | 446.61 |
+| `regulated_ops_failover` | `requests_per_stage` | standard (6) | 30 requests | 4.002 | 3.909 | 4.374 | 0.1334 | 249.85 |
+| `regulated_ops_failover` | `requests_per_stage` | large (12) | 60 requests | 7.031 | 7.011 | 7.398 | 0.1172 | 142.23 |
+
 ## Code map
 
 ```
 llm-router-ranking-engine/
+├── docs/
+│   └── architecture.svg architecture and request-routing data-flow diagram
 ├── router/
 │   ├── __init__.py      public API (InferenceRouter, load_router, Policy, rank_pool, ...)
 │   ├── catalog.py       ModelSpec / Catalog: illustrative prices, TTFT, quality, benchmark rank
@@ -283,13 +373,33 @@ llm-router-ranking-engine/
 ├── routers/
 │   ├── coding-router.json    preset: Bug Fixing, Code Generation, Performance Optimization,
 │   │                         System Architecture & Design, Code Explanation & Docs
-│   └── general-router.json   preset: Summarization, Extraction, Translation, Classification, Long-Document Q&A
+│   ├── general-router.json   preset: Summarization, Extraction, Translation, Classification, Long-Document Q&A
+│   ├── support-desk-router.json          preset: omnichannel customer support & escalation desk (5 tasks)
+│   ├── global-contact-router.json        preset: follow-the-sun global contact center SLA routing (4 tasks)
+│   ├── finops-enterprise-router.json     preset: multi-department FinOps cost-efficiency governance (4 tasks)
+│   ├── regulated-ops-router.json         preset: regulated claims, AML, underwriting & intake failover (4 tasks)
+│   └── enterprise-governance-router.json preset: enterprise copilot governance & release-gate suite (5 tasks)
+├── use_cases/
+│   ├── __init__.py                registry and deterministic runner (USE_CASE_MODULES, list_use_cases, run_all)
+│   ├── __main__.py                CLI entrypoint (python -m use_cases [--json] [--seed N] [--only SLUG])
+│   ├── customer_support_desk.py   multi-turn ticket affinity, cache economics, terse follow-ups & outage recovery
+│   ├── global_sla_routing.py      24-hour diurnal TTFT speed routing and follow-the-sun SLA compliance
+│   ├── finops_spend_governance.py live PricingFeed price-shock arbitrage and multi-department spend governance
+│   ├── regulated_ops_failover.py  five-stage incident failover, mid-flight 429 cascades, and audit trails
+│   └── enterprise_release_gate.py pre-release CI gate comparing crisp vs. drifted enterprise router configs
+├── benchmarks/
+│   ├── __init__.py                benchmark package initializer
+│   └── bench_use_cases.py         offline wall-clock, peak memory (tracemalloc), scaling & KPI harness
 ├── datasets/router_eval.jsonl  evaluation rows for the coding router (incl. follow-ups and off-topic)
 ├── server.py            stdlib HTTP server: /v1/chat/completions, /analyze, /router, /metrics, /healthz
 ├── client_demo.py       plays a 4-turn agent session with and without X-Model-Affinity
 ├── evaluate.py          router evaluation harness with CI thresholds and offline / LLM judge
 ├── simulate.py          blended-rate arithmetic, latency drift, 15-turn agent-loop cost comparison
 ├── tests/               unittest suite (ranking, config, intent, cascade, affinity, provider cache, analytics)
+│   ├── helpers.py       shared router and simulated-telemetry test fixtures
+│   ├── test_engine.py   intent, cascade, affinity, provider cache, and analytics tests
+│   ├── test_ranking.py  ranking policies, exclusions, and config validation tests
+│   └── test_use_cases.py regression suite for all 5 use cases, presets, CLI, and benchmark harness
 ├── requirements.txt     intentionally empty — standard library only
 └── .gitignore
 ```

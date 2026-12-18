@@ -1,0 +1,157 @@
+{
+  "name": "support-desk-router",
+  "description": "Routes omnichannel customer support and escalation conversations across billing refunds, account access recovery, technical product troubleshooting, enterprise SLA escalations, and regulatory compliance inquiries.",
+  "tasks": [
+    {
+      "name": "Billing & Refunds",
+      "description": "Resolve subscription billing questions, duplicate charges, invoice discrepancies, credit memos, prorated plan adjustments, receipt copies, and customer refund requests.",
+      "keywords": [
+        "billing",
+        "refund",
+        "refunds",
+        "invoice",
+        "charge",
+        "charged",
+        "overcharge",
+        "credit",
+        "memo",
+        "prorated",
+        "proration",
+        "receipt",
+        "duplicate",
+        "subscription",
+        "renewal"
+      ],
+      "models": [
+        "deepseek-v4-flash",
+        "glm-5.2",
+        "gpt-5.1"
+      ],
+      "policy": "cost_efficiency",
+      "min_quality": 0.72
+    },
+    {
+      "name": "Account & Access Recovery",
+      "description": "Restore locked accounts, unblock failed sign-in attempts, reset forgotten passwords, recover MFA authenticator codes, repair SSO login, and verify identity ownership.",
+      "keywords": [
+        "account",
+        "access",
+        "locked",
+        "lockout",
+        "login",
+        "signin",
+        "sign-in",
+        "password",
+        "reset",
+        "mfa",
+        "2fa",
+        "sso",
+        "authenticator",
+        "unlock",
+        "recovery",
+        "verification"
+      ],
+      "models": [
+        "deepseek-v4-flash",
+        "glm-5.2",
+        "qwen3-coder"
+      ],
+      "policy": "speed_optimization",
+      "min_quality": 0.72
+    },
+    {
+      "name": "Product Troubleshooting",
+      "description": "Diagnose technical product defects, failing webhook deliveries, API integration timeouts, connector sync errors, SDK payload crashes, and broken dashboard workflows.",
+      "keywords": [
+        "troubleshoot",
+        "troubleshooting",
+        "webhook",
+        "webhooks",
+        "sync",
+        "connector",
+        "sdk",
+        "api",
+        "timeout",
+        "502",
+        "500",
+        "crash",
+        "crashing",
+        "payload",
+        "broken",
+        "failing",
+        "diagnostic",
+        "integration",
+        "error"
+      ],
+      "models": [
+        "glm-5.2",
+        "qwen3-coder",
+        "gpt-5.1"
+      ],
+      "policy": "cost_efficiency",
+      "min_quality": 0.78
+    },
+    {
+      "name": "Enterprise Escalation & SLA",
+      "description": "Coordinate executive escalations for Sev1 production outages, contractual SLA breach claims, dedicated incident bridges, urgent enterprise remediation, and postmortem commitments.",
+      "keywords": [
+        "escalate",
+        "escalation",
+        "enterprise",
+        "sla",
+        "sev1",
+        "sev-1",
+        "outage",
+        "breach",
+        "executive",
+        "incident",
+        "bridge",
+        "postmortem",
+        "critical",
+        "urgent",
+        "remediation"
+      ],
+      "models": [
+        "gpt-5.1",
+        "claude-sonnet-4.5",
+        "claude-opus-5"
+      ],
+      "policy": "optimal",
+      "min_quality": 0.88
+    },
+    {
+      "name": "Policy & Compliance Inquiry",
+      "description": "Answer regulatory compliance, privacy policy, GDPR data deletion, SOC2 audit report, HIPAA BAA, DPA addendum, subprocessor list, and data residency retention inquiries.",
+      "keywords": [
+        "policy",
+        "compliance",
+        "gdpr",
+        "soc2",
+        "hipaa",
+        "dpa",
+        "baa",
+        "privacy",
+        "audit",
+        "retention",
+        "deletion",
+        "subprocessor",
+        "residency",
+        "regulatory",
+        "legal"
+      ],
+      "models": [
+        "claude-sonnet-4.5",
+        "gpt-5.1",
+        "glm-5.2"
+      ],
+      "policy": "manual_ranking",
+      "min_quality": 0.85
+    }
+  ],
+  "fallbacks": [
+    "gpt-5.1",
+    "claude-sonnet-4.5"
+  ],
+  "affinity_ttl_seconds": 1800,
+  "classifier_overhead_ms": 200
+}

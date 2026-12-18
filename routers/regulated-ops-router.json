@@ -1,0 +1,121 @@
+{
+  "name": "regulated-ops-router",
+  "description": "Routes regulated insurance and financial operations workloads across Claims Adjudication, AML & Sanctions Screening, Underwriting Risk Memos, and Policyholder Notice Intake with auditable failover.",
+  "tasks": [
+    {
+      "name": "Claims Adjudication",
+      "description": "Evaluate insurance claim submissions against policy coverage terms, deductibles, endorsements, exclusions, subrogation eligibility, adjuster findings, and settlement payout schedules.",
+      "keywords": [
+        "claim",
+        "claims",
+        "adjudication",
+        "adjudicate",
+        "claimant",
+        "deductible",
+        "subrogation",
+        "adjuster",
+        "coverage",
+        "settlement",
+        "payout",
+        "exclusion",
+        "endorsement",
+        "fnol"
+      ],
+      "models": [
+        "claude-sonnet-4.5",
+        "gpt-5.1",
+        "glm-5.2"
+      ],
+      "policy": "manual_ranking",
+      "min_quality": 0.80
+    },
+    {
+      "name": "AML & Sanctions Screening",
+      "description": "Screen wire transfers, beneficial owners, and counterparties against OFAC SDN sanctions lists, PEP watchlists, embargoed jurisdictions, structuring typologies, and FinCEN SAR escalation thresholds.",
+      "keywords": [
+        "aml",
+        "sanctions",
+        "ofac",
+        "pep",
+        "sar",
+        "kyc",
+        "watchlist",
+        "laundering",
+        "beneficial",
+        "structuring",
+        "fincen",
+        "sdn",
+        "embargo",
+        "screening"
+      ],
+      "models": [
+        "claude-opus-5",
+        "claude-sonnet-4.5",
+        "gpt-5.1"
+      ],
+      "policy": "optimal",
+      "min_quality": 0.88
+    },
+    {
+      "name": "Underwriting Risk Memo",
+      "description": "Draft actuarial underwriting risk memoranda assessing hazard exposure, catastrophe treaty retentions, loss-ratio trajectories, reinsurance capacity, solvency buffers, and binder pricing adjustments.",
+      "keywords": [
+        "underwriting",
+        "underwriter",
+        "actuarial",
+        "exposure",
+        "hazard",
+        "reinsurance",
+        "catastrophe",
+        "treaty",
+        "retention",
+        "loss-ratio",
+        "solvency",
+        "binder",
+        "mortality",
+        "memo"
+      ],
+      "models": [
+        "gpt-5.1",
+        "claude-sonnet-4.5",
+        "glm-5.2"
+      ],
+      "policy": "manual_ranking",
+      "min_quality": 0.80
+    },
+    {
+      "name": "Policyholder Notice Intake",
+      "description": "Classify and acknowledge routine policyholder intake correspondence including renewal notices, mailing address changes, beneficiary updates, billing statements, certificate requests, and portal receipts.",
+      "keywords": [
+        "policyholder",
+        "notice",
+        "intake",
+        "renewal",
+        "beneficiary",
+        "address",
+        "certificate",
+        "billing",
+        "statement",
+        "correspondence",
+        "mailing",
+        "receipt",
+        "acknowledge",
+        "confirmation"
+      ],
+      "models": [
+        "deepseek-v4-flash",
+        "glm-5.2",
+        "gpt-5.1"
+      ],
+      "policy": "cost_efficiency",
+      "min_quality": 0.72
+    }
+  ],
+  "fallbacks": [
+    "gpt-5.1",
+    "glm-5.2",
+    "qwen3-coder"
+  ],
+  "affinity_ttl_seconds": 1800,
+  "classifier_overhead_ms": 200
+}

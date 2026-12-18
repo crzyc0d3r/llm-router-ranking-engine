@@ -144,11 +144,11 @@ class InferenceRouter:
         config.validate(catalog)
         self.config = config
         self.catalog = catalog
-        self.metrics = metrics or MetricsRefresher(catalog=catalog)
-        self.intent_resolver = intent_resolver or HeuristicIntentResolver(config.tasks)
-        self.provider = provider or MockProvider(catalog, self.metrics)
-        self.affinity = affinity or AffinityStore(config.affinity_ttl_seconds)
-        self.analytics = analytics or Analytics()
+        self.metrics = metrics if metrics is not None else MetricsRefresher(catalog=catalog)
+        self.intent_resolver = intent_resolver if intent_resolver is not None else HeuristicIntentResolver(config.tasks)
+        self.provider = provider if provider is not None else MockProvider(catalog, self.metrics)
+        self.affinity = affinity if affinity is not None else AffinityStore(config.affinity_ttl_seconds)
+        self.analytics = analytics if analytics is not None else Analytics()
 
     # ------------------------------------------------------------------ route
     def route(self, messages: Sequence[Message], affinity_id: Optional[str] = None) -> RoutingDecision:

@@ -1,0 +1,120 @@
+{
+  "name": "finops-enterprise-router",
+  "description": "Governs multi-department enterprise LLM spend across Marketing, RevOps, Finance, and Legal workflows using live cost-efficiency pool ranking and department quality floors.",
+  "tasks": [
+    {
+      "name": "Marketing Copy & Campaigns",
+      "description": "Draft promotional campaign messaging, ad headlines, landing page copy, product launch announcements, social media threads, and audience nurture email sequences.",
+      "keywords": [
+        "marketing",
+        "campaign",
+        "copywriting",
+        "headline",
+        "tagline",
+        "landing",
+        "promotional",
+        "brand",
+        "audience",
+        "nurture",
+        "social",
+        "cta",
+        "announcement",
+        "copy"
+      ],
+      "models": [
+        "deepseek-v4-flash",
+        "glm-5.2",
+        "qwen3-coder"
+      ],
+      "policy": "cost_efficiency",
+      "min_quality": 0.72
+    },
+    {
+      "name": "RevOps CRM Enrichment",
+      "description": "Enrich CRM accounts and leads with firmographic attributes, normalize Salesforce or HubSpot deal stages, score inbound prospects against ICP criteria, deduplicate records, and assign sales territories.",
+      "keywords": [
+        "revops",
+        "crm",
+        "salesforce",
+        "hubspot",
+        "enrichment",
+        "firmographic",
+        "prospect",
+        "lead",
+        "territory",
+        "pipeline",
+        "opportunity",
+        "icp",
+        "deduplicate",
+        "scoring"
+      ],
+      "models": [
+        "glm-5.2",
+        "qwen3-coder",
+        "gpt-5.1"
+      ],
+      "policy": "cost_efficiency",
+      "min_quality": 0.78
+    },
+    {
+      "name": "Finance Variance Analysis",
+      "description": "Explain budget-versus-actual financial variances, reconcile general ledger accruals, analyze EBITDA margin bridges, track opex and capex burn, and prepare quarterly FP&A flux commentary.",
+      "keywords": [
+        "variance",
+        "ebitda",
+        "budget",
+        "forecast",
+        "ledger",
+        "opex",
+        "capex",
+        "accrual",
+        "reconciliation",
+        "margin",
+        "flux",
+        "fp&a",
+        "pnl",
+        "quarterly"
+      ],
+      "models": [
+        "glm-5.2",
+        "gpt-5.1",
+        "claude-sonnet-4.5"
+      ],
+      "policy": "cost_efficiency",
+      "min_quality": 0.80
+    },
+    {
+      "name": "Legal Clause Redlining",
+      "description": "Redline commercial contracts, MSAs, and DPAs by reviewing indemnification caps, limitation of liability clauses, intellectual property warranties, governing law, termination rights, and subprocessor obligations.",
+      "keywords": [
+        "redline",
+        "redlining",
+        "indemnity",
+        "indemnification",
+        "liability",
+        "msa",
+        "dpa",
+        "clause",
+        "covenant",
+        "warranty",
+        "termination",
+        "arbitration",
+        "confidentiality",
+        "subprocessor"
+      ],
+      "models": [
+        "gpt-5.1",
+        "claude-sonnet-4.5",
+        "claude-opus-5"
+      ],
+      "policy": "cost_efficiency",
+      "min_quality": 0.88
+    }
+  ],
+  "fallbacks": [
+    "gpt-5.1",
+    "claude-sonnet-4.5"
+  ],
+  "affinity_ttl_seconds": 1200,
+  "classifier_overhead_ms": 200
+}
