@@ -1,0 +1,141 @@
+{
+  "name": "enterprise-governance-router",
+  "description": "Routes internal enterprise copilot requests across legal contract review, vendor procurement and RFP evaluation, quarterly financial reporting, HR policy and benefits Q&A, and IT service desk triage.",
+  "tasks": [
+    {
+      "name": "Contract & MSA Review",
+      "description": "Review, redline, and negotiate commercial legal agreements including master services agreements (MSA), NDAs, DPAs, SaaS order forms, indemnification clauses, liability caps, intellectual property ownership, termination rights, and governing law terms.",
+      "keywords": [
+        "contract",
+        "msa",
+        "redline",
+        "indemnification",
+        "liability",
+        "clause",
+        "nda",
+        "dpa",
+        "termination",
+        "warranty",
+        "agreement",
+        "governing",
+        "subprocessor"
+      ],
+      "models": [
+        "gpt-5.1",
+        "claude-sonnet-4.5",
+        "claude-opus-5"
+      ],
+      "policy": "optimal",
+      "min_quality": 0.88
+    },
+    {
+      "name": "Procurement & Vendor RFP",
+      "description": "Evaluate supplier proposals, draft RFP questionnaires, compare vendor pricing tiers, score security and commercial bid matrices, prepare sourcing recommendations, and review purchase orders and renewal quotes.",
+      "keywords": [
+        "procurement",
+        "vendor",
+        "rfp",
+        "supplier",
+        "bid",
+        "sourcing",
+        "scorecard",
+        "quote",
+        "renewal",
+        "purchase",
+        "pricing",
+        "proposal"
+      ],
+      "models": [
+        "glm-5.2",
+        "gpt-5.1",
+        "claude-sonnet-4.5"
+      ],
+      "policy": "cost_efficiency",
+      "min_quality": 0.8
+    },
+    {
+      "name": "Quarterly Financial Reporting",
+      "description": "Prepare quarterly financial statements, GAAP and ASC 606 revenue recognition disclosures, 10-Q footnotes, EBITDA variance commentary, deferred revenue reconciliations, audit schedules, and board earnings briefings.",
+      "keywords": [
+        "quarterly",
+        "financial",
+        "reporting",
+        "gaap",
+        "ebitda",
+        "10-q",
+        "footnote",
+        "accrual",
+        "reconciliation",
+        "revenue",
+        "ledger",
+        "variance",
+        "earnings"
+      ],
+      "models": [
+        "gpt-5.1",
+        "claude-sonnet-4.5",
+        "glm-5.2"
+      ],
+      "policy": "manual_ranking",
+      "min_quality": 0.85
+    },
+    {
+      "name": "HR Policy & Benefits Q&A",
+      "description": "Answer employee questions on company HR policies, medical and dental benefits, open enrollment, 401k employer matching, parental leave, PTO accrual, expense reimbursement rules, and onboarding handbooks.",
+      "keywords": [
+        "hr",
+        "benefits",
+        "pto",
+        "parental",
+        "leave",
+        "401k",
+        "enrollment",
+        "handbook",
+        "reimbursement",
+        "payroll",
+        "vesting",
+        "employee",
+        "medical"
+      ],
+      "models": [
+        "deepseek-v4-flash",
+        "glm-5.2",
+        "gpt-5.1"
+      ],
+      "policy": "cost_efficiency",
+      "min_quality": 0.72
+    },
+    {
+      "name": "IT Service Desk Triage",
+      "description": "Triage internal IT helpdesk incidents including Okta SSO lockouts, MFA token resets, VPN tunnel drops, laptop provisioning, Slack and email access tickets, software license requests, and endpoint troubleshooting.",
+      "keywords": [
+        "it",
+        "helpdesk",
+        "triage",
+        "okta",
+        "sso",
+        "mfa",
+        "vpn",
+        "laptop",
+        "password",
+        "lockout",
+        "ticket",
+        "endpoint",
+        "provisioning"
+      ],
+      "models": [
+        "deepseek-v4-flash",
+        "qwen3-coder",
+        "glm-5.2"
+      ],
+      "policy": "speed_optimization",
+      "min_quality": 0.72
+    }
+  ],
+  "fallbacks": [
+    "gpt-5.1",
+    "claude-sonnet-4.5"
+  ],
+  "affinity_ttl_seconds": 1800,
+  "classifier_overhead_ms": 200
+}

@@ -1,0 +1,124 @@
+{
+  "name": "global-contact-router",
+  "description": "Routes live follow-the-sun global contact center conversations with speed optimization across mixed US and Asia model pools so diurnal TTFT shifts automatically select the fastest regional leader.",
+  "tasks": [
+    {
+      "name": "Live Sales Qualification",
+      "description": "Qualify inbound prospective buyers on pricing tiers, enterprise volume quotes, product demos, seat licensing, free trial upgrades, and competitor feature comparisons.",
+      "keywords": [
+        "sales",
+        "pricing",
+        "quote",
+        "quotes",
+        "demo",
+        "trial",
+        "seats",
+        "licensing",
+        "upgrade",
+        "enterprise",
+        "plan",
+        "tiers",
+        "discount",
+        "buyer",
+        "proposal"
+      ],
+      "models": [
+        "deepseek-v4-flash",
+        "glm-5.2",
+        "gpt-5.1"
+      ],
+      "policy": "speed_optimization",
+      "min_quality": 0.72
+    },
+    {
+      "name": "Order & Shipping Status",
+      "description": "Track shipment transit progress, courier tracking numbers, customs clearance delays, delivery windows, warehouse dispatch updates, and damaged parcel replacements.",
+      "keywords": [
+        "order",
+        "shipping",
+        "shipment",
+        "tracking",
+        "courier",
+        "delivery",
+        "parcel",
+        "package",
+        "warehouse",
+        "dispatch",
+        "transit",
+        "customs",
+        "carrier",
+        "eta",
+        "arriving"
+      ],
+      "models": [
+        "deepseek-v4-flash",
+        "qwen3-coder",
+        "gpt-5.1"
+      ],
+      "policy": "speed_optimization",
+      "min_quality": 0.72
+    },
+    {
+      "name": "Checkout & Payment Help",
+      "description": "Resolve shopping cart checkout failures, declined credit cards, 3DS authentication prompts, promo coupon codes, VAT tax calculation, and digital wallet authorization errors.",
+      "keywords": [
+        "checkout",
+        "payment",
+        "cart",
+        "card",
+        "declined",
+        "3ds",
+        "promo",
+        "coupon",
+        "voucher",
+        "vat",
+        "tax",
+        "wallet",
+        "applepay",
+        "authorization",
+        "transaction"
+      ],
+      "models": [
+        "glm-5.2",
+        "qwen3-coder",
+        "gpt-5.1"
+      ],
+      "policy": "speed_optimization",
+      "min_quality": 0.78
+    },
+    {
+      "name": "VIP Concierge Advisory",
+      "description": "Deliver personalized white-glove concierge styling, bespoke itinerary curation, private lounge reservations, platinum loyalty redemptions, and dedicated host arrangements.",
+      "keywords": [
+        "vip",
+        "concierge",
+        "platinum",
+        "bespoke",
+        "itinerary",
+        "lounge",
+        "reservation",
+        "reservations",
+        "loyalty",
+        "white-glove",
+        "stylist",
+        "host",
+        "private",
+        "curated",
+        "exclusive"
+      ],
+      "models": [
+        "gpt-5.1",
+        "claude-sonnet-4.5",
+        "glm-5.2"
+      ],
+      "policy": "speed_optimization",
+      "min_quality": 0.8
+    }
+  ],
+  "fallbacks": [
+    "gpt-5.1",
+    "glm-5.2"
+  ],
+  "affinity_ttl_seconds": 900,
+  "classifier_overhead_ms": 200
+}
